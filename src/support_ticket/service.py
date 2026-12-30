@@ -1,5 +1,5 @@
 from dataclasses import replace
-from models import Ticket, Status, DuplicateTicket, TicketNotFound
+from src.support_ticket.models import Ticket, Status, DuplicateTicket, TicketNotFound
 
 class TicketService:
   def __init__(self):

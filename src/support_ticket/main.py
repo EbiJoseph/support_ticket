@@ -1,5 +1,5 @@
-from models import Ticket, Status, DuplicateTicket, TicketNotFound, calculate_priority
-from service import TicketService
+from src.support_ticket.models import Ticket, Status, DuplicateTicket, TicketNotFound, calculate_priority
+from src.support_ticket.service import TicketService
 
 def main():
   service = TicketService()
