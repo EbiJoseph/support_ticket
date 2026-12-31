@@ -1,26 +1,19 @@
-from dataclasses import replace
-from src.support_ticket.models import Ticket, Status, DuplicateTicket, TicketNotFound
+from src.support_ticket.models import Ticket, Status
+from src.support_ticket.repositories import TicketRepository, MemoryTicketRepository
 
 class TicketService:
-  def __init__(self):
-    self._tickets : dict[str, Ticket] = {}
 
-  def create_ticket(self, ticket:Ticket) -> Ticket:
-    if ticket.ticket_id in self._tickets:
-      raise DuplicateTicket(ticket.ticket_id)
-    self._tickets[ticket.ticket_id] = ticket
-    return ticket
+  def __init__(self, repository: TicketRepository | None = None):
+    self.repository = repository or MemoryTicketRepository()
+
+  def create_ticket(self, ticket: Ticket) -> Ticket:
+    return self.repository.add(ticket)
 
   def get_all_tickets(self, status: Status | None = None) -> list[Ticket]:
-    return [t for t in self._tickets.values() if status is None or t.status == status] 
+    return self.repository.list(status)
 
-  def get_ticket(self, ticket_id:str) -> Ticket:
-    try:
-      return self._tickets[ticket_id]
-    except KeyError as exc:
-      raise TicketNotFound(ticket_id) from exc
+  def get_ticket(self, ticket_id: str) -> Ticket:
+    return self.repository.get(ticket_id)
 
-  def update_status(self, ticket_id: str, status:Status) -> Ticket:
-    updated = replace(self.get_ticket(ticket_id), status=status)
-    self._tickets[ticket_id] = updated
-    return updated
+  def update_status(self, ticket_id: str, status: Status) -> Ticket:
+    return self.repository.update_status(ticket_id, status)
